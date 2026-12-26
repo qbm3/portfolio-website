@@ -16,24 +16,6 @@ if (!still) {
   later.forEach(t => seen.observe(t));
 }
 
-/* ---------- First picture walks through the website ---------- */
-const screens = $$('.screens img');
-if (screens.length > 1 && !still) {
-  let now = 0, shown = false;
-  new IntersectionObserver(([e]) => { shown = e.isIntersecting; }).observe($('.screens'));
-  const step = () => {
-    gsap.delayedCall(2.6, step);
-    const next = (now + 1) % screens.length;
-    if (!shown || !screens[next].complete || !screens[next].naturalWidth) { screens[next].loading = 'eager'; return; }
-    gsap.set(screens[next], { visibility: 'visible' });
-    gsap.fromTo(screens[next], { yPercent: 100 }, { yPercent: 0, duration: 1.1, ease: 'power4.inOut' });
-    const old = screens[now];
-    gsap.fromTo(old, { yPercent: 0 }, { yPercent: -100, duration: 1.1, ease: 'power4.inOut', onComplete: () => gsap.set(old, { visibility: 'hidden' }) });
-    now = next;
-  };
-  opened.then(() => gsap.delayedCall(1.8, step));
-}
-
 /* ---------- Notes beside the pictures follow the scroll ---------- */
 const notes = $$('.note'), tiles = $('.tiles');
 const wide = matchMedia('(min-width:801px)');

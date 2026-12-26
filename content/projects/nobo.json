@@ -5,30 +5,12 @@
   "live": "https://qbm3.github.io/nobo/",
   "color": "#ffcf00",
   "icon": "assets/icons/nobo.svg",
-  "cover": "assets/img/nobo-cover.webp",
-  "slides": [
-    {
-      "type": "art",
-      "image": "assets/img/nobo-3.webp"
-    },
-    {
-      "type": "web",
-      "image": "assets/img/nobo-screen-1.webp"
-    },
-    {
-      "type": "web",
-      "image": "assets/img/nobo-screen-3.webp"
-    }
-  ],
+  "video": "assets/video/nobo.mp4",
+  "poster": "assets/video/nobo.webp",
   "headline": "A marketplace that helps people shop from abroad and get it delivered home.",
   "about": "Nobo connects buyers in Nigeria with verified shoppers in the UK and Europe. The storefront holds many kinds of products, from phones to baby seats, and still has to feel simple.",
   "approach": "I gave the store a loud, friendly palette of yellow and green, then kept the product cards quiet so prices and photos are easy to compare. Search stays within reach, and each category gets its own banner to break up a long page.",
   "outcome": "A responsive storefront, designed in Figma and built in code, with working search, filters, favourites and a cart drawer.",
-  "screens": [
-    "assets/img/nobo-screen-1.webp",
-    "assets/img/nobo-screen-2.webp",
-    "assets/img/nobo-screen-3.webp"
-  ],
   "images": [
     "assets/img/brand-nobo.webp",
     "assets/img/nobo-2.webp",

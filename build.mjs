@@ -76,7 +76,9 @@ function page({ out, id, title, description, body, nav = navPill(id), scripts, i
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:type" content="website">${share}
 <meta name="theme-color" content="#ffffff">
-<link rel="icon" href="@/assets/icons/site.svg" type="image/svg+xml">
+<link rel="icon" href="@/assets/icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="@/assets/icons/favicon-64.png" sizes="64x64" type="image/png">
+<link rel="apple-touch-icon" href="@/assets/icons/favicon-180.png">
 <link rel="preload" href="@/assets/fonts/neue-montreal-regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="@/assets/fonts/neue-montreal-medium.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="@/css/site.css">
@@ -84,6 +86,7 @@ function page({ out, id, title, description, body, nav = navPill(id), scripts, i
 </head>
 <body data-page="${id}">
 ${loader}
+<div class="shutter" aria-hidden="true">${'<i></i>'.repeat(10)}</div>
 <a class="skip" href="#main">Skip to content</a>
 ${body}
 ${footer()}
@@ -128,38 +131,41 @@ const socials = () => `<ul class="socials">${site.socials.filter(s => s.url).map
   : `<button class="link" type="button" data-soon="My ${esc(s.label)} link is coming soon">${esc(s.label)}</button>`}</li>`).join('')}</ul>`;
 
 function footer() {
-  const mail = site.email || 'mail@email.com';
+  const [before] = site.email.split('c');
   return `<footer class="footer"><div class="footer__box">
-<div class="footer__lead">${site.email ? `<a class="footer__mail" href="mailto:${esc(mail)}">${mail}</a>` : `<p class="footer__mail">${mail}</p>`}
-<div class="footer__actions">${contact()}<button class="btn btn--square" type="button" ${site.email ? `data-copy="${esc(mail)}"` : 'data-soon="My email address is coming soon"'} aria-label="Copy email address">${icon('copy')}</button></div></div>
+<div class="footer__lead"><button class="footer__mail" type="button" data-copy="${esc(site.email)}" title="Copy email address">${esc(site.email)}</button>
+<a class="footer__contact" href="mailto:${esc(site.email)}"><span class="btn">${/* as wide as the email up to its first c */''}<span class="footer__ghost" aria-hidden="true">${esc(before)}</span><span>Contact</span></span><span class="btn btn--square">${icon('arrow')}</span></a>
+<p class="footer__time">${clock()} ${esc(site.timezoneLabel)}</p></div>
 ${socials()}
-<p class="footer__time">${clock()} ${esc(site.timezoneLabel)}</p>
 </div></footer>`;
 }
 
 const img = (src, alt, attrs = 'loading="lazy"') => { const [w, h] = size(src); return `<img src="${src}" alt="${esc(alt)}" width="${w}" height="${h}" decoding="async" ${attrs}>`; };
+// A website filmed while it scrolls. The still shows first and stays for people who prefer less motion.
+const film = (p, eager) => `<span class="film">${img(p.poster, '', eager ? 'fetchpriority="high"' : 'loading="lazy"')}<video data-src="@/${p.video}" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></span>`;
+const media = (p, eager) => `<a class="card__media" href="@/work/${p.slug}/" tabindex="-1" aria-hidden="true" style="--brand:${esc(p.color)}">${film(p, eager)}</a>`;
 const live = p => `<a class="live" href="${esc(p.live)}" target="_blank" rel="noopener" aria-label="${esc(p.title)}, live site">Live site${icon('arrow')}</a>`;
 const views = (a, b, first) => `<div class="views" role="group" aria-label="View">
 <button type="button" data-view="grid" aria-pressed="${first === 'grid'}" aria-label="${a}">${icon(first === 'grid' ? 'rows' : 'work')}</button>
 <button type="button" data-view="motion" aria-pressed="${first !== 'grid'}" aria-label="${b}">${icon('gallery')}</button></div>`;
 
+const tall = i => [0.94, 0.72, 0.94, 0.94, 0.72, 0.72][i % 6]; // card heights, as a share of the width
 // Spread the cards over three columns, always adding to the shortest one.
 function columns(list, n) {
   const cols = Array.from({ length: n }, () => ({ h: 0, items: [] }));
   list.forEach((p, i) => {
-    const [w, h] = p.cover ? size(p.cover) : [1, 0.8];
     const c = cols.reduce((a, b) => (b.h < a.h - 0.01 ? b : a));
-    c.items.push([p, i]); c.h += h / w + 0.3;
+    c.items.push([p, i]); c.h += tall(i) + 0.3;
   });
   return cols;
 }
 
 const card = (p, i) => p.comingSoon
   ? `<article class="card card--soon" style="order:${i}"><div class="card__media"><span>Coming soon</span></div><div class="card__row"><h3>${esc(p.title)}</h3></div><p>${esc(p.summary)}</p></article>`
-  : `<article class="card" style="order:${i}"><a class="card__media" href="@/work/${p.slug}/" tabindex="-1" aria-hidden="true">${img(p.cover, '', i < 3 ? 'fetchpriority="high"' : 'loading="lazy"')}</a><div class="card__row"><h3><a href="@/work/${p.slug}/">${esc(p.title)}</a></h3>${live(p)}</div><p>${esc(p.summary)}</p></article>`;
+  : `<article class="card" style="order:${i};--tall:${tall(i)}">${media(p, i < 3)}<div class="card__row"><h3><a href="@/work/${p.slug}/">${esc(p.title)}</a></h3>${live(p)}</div><p>${esc(p.summary)}</p></article>`;
 
 page({
-  out: 'index.html', id: 'home', title: `${site.name} | Design and AI product engineer`, description: site.description, image: cases[0]?.cover, scripts: ['home'],
+  out: 'index.html', id: 'home', title: `${site.name} | Design and AI product engineer`, description: site.description, image: cases[0]?.poster, scripts: ['home'],
   body: `<header class="top"><a class="logo" href="@/">${esc(site.name)}</a><div class="top__right">${clock()}${contact('btn btn--small')}</div></header>
 <main id="main">
 <section class="hero"><h1><span>${esc(site.headline)}</span> ${esc(site.headlineRest)}</h1>
@@ -169,7 +175,7 @@ page({
 <div class="grid">${columns(projects, 3).map(c => `<div class="grid__col">${c.items.map(([p, i]) => card(p, i)).join('\n')}</div>`).join('\n')}</div>
 <div class="reel" hidden role="region" aria-roledescription="carousel" aria-label="Works, rotating view. Use the left and right arrow keys to turn" tabindex="0">
 <canvas aria-hidden="true"></canvas>
-<script type="application/json" class="reel__data">${JSON.stringify(cases.map(p => ({ color: p.color, frames: p.slides.map(f => ({ type: f.type, src: f.image })) }))).replaceAll('<', '\\u003c')}</script>
+<script type="application/json" class="reel__data">${JSON.stringify(cases.map(p => ({ color: p.color, poster: p.poster, video: p.video }))).replaceAll('<', '\\u003c')}</script>
 <div class="reel__over">${cases.map(p => `<div class="shot" hidden><h3><a href="@/work/${p.slug}/">${esc(p.title)}</a></h3>${live(p)}</div>`).join('\n')}<span class="reel__count" aria-hidden="true"></span></div>
 </div></section>
 </main>`,
@@ -177,10 +183,10 @@ page({
 
 const slugify = s => s.toLowerCase().replace(/\W+/g, '-');
 page({
-  out: 'gallery/index.html', id: 'gallery', title: `Gallery | ${site.name}`, description: `Websites, product screens, brand identity and graphics by ${site.name}.`, scripts: ['gallery'],
+  out: 'gallery/index.html', id: 'gallery', title: `Gallery | ${site.name}`, description: `Website sections and product screens by ${site.name}.`, scripts: ['gallery'],
   body: `<main id="main" class="gallery" data-view="motion">
 <div class="gallery__head"><h1>Gallery</h1><div class="gallery__tools">${views('Grid view', 'Moving view', 'motion')}
-<div class="filters" role="group" aria-label="Filter"><button type="button" data-filter="all" aria-pressed="true">All</button>${gallery.categories.map(c => `<button type="button" data-filter="${slugify(c)}" aria-pressed="false">${esc(c)}</button>`).join('')}</div></div></div>
+<div class="filters" role="group" aria-label="Filter"><button type="button" data-filter="all" aria-pressed="true">All</button>${gallery.categories.filter(c => gallery.items.some(g => g.category === c)).map(c => `<button type="button" data-filter="${slugify(c)}" aria-pressed="false">${esc(c)}</button>`).join('')}</div></div></div>
 <div class="stage" aria-hidden="true"><div class="ring"></div></div>
 <div class="wall">${gallery.items.map(g => `<button class="wall__item" type="button" data-cat="${slugify(g.category)}" data-label="${esc(g.category)}" data-title="${esc(g.title)}" aria-label="Open ${esc(g.title)}">${img(g.image, '')}</button>`).join('\n')}</div>
 </main>
@@ -207,13 +213,13 @@ cases.forEach((p, i) => {
   const next = [1, 2].map(k => cases[(i + k) % cases.length]);
   const parts = [['About the project', p.about], ['My approach', p.approach], ['Outcome', p.outcome]];
   page({
-    out: `work/${p.slug}/index.html`, id: 'case', title: `${p.title} | ${site.name}`, description: p.headline, image: p.cover, nav: caseNav(p), scripts: ['project'],
+    out: `work/${p.slug}/index.html`, id: 'case', title: `${p.title} | ${site.name}`, description: p.headline, image: p.poster, nav: caseNav(p), scripts: ['project'],
     body: `<main id="main" class="case" style="--brand:${esc(p.color)}">
 <header class="case__head"><h1>${esc(p.headline)}</h1><a class="btn" href="${esc(p.live)}" target="_blank" rel="noopener">Live site${icon('arrow')}</a></header>
 <div class="case__body"><div class="case__side"><div class="notes">${parts.map(([t, x], k) => `<section class="note${k ? '' : ' is-on'}"><h2><button type="button"><i class="mark"></i>${t}</button></h2><div class="note__text"><p>${esc(x)}</p></div></section>`).join('')}</div></div>
-<div class="tiles"><div class="tile tile--screens"><div class="screens">${p.screens.map((s, k) => img(s, k ? '' : `${p.title} website`, k ? 'loading="lazy"' : 'fetchpriority="high"')).join('')}</div></div>
+<div class="tiles"><div class="tile tile--screens"><div class="screens">${film(p, true)}</div></div>
 ${p.images.map(s => `<div class="tile">${img(s, `${p.title} design detail`)}</div>`).join('\n')}</div></div>
-<section class="next" aria-label="More projects">${next.map(n => `<article class="card"><a class="card__media" href="../${n.slug}/" tabindex="-1" aria-hidden="true">${img(n.cover, '')}</a><div class="card__row"><h3><a href="../${n.slug}/">${esc(n.title)}</a></h3>${live(n)}</div><p>${esc(n.summary)}</p></article>`).join('')}</section>
+<section class="next" aria-label="More projects">${next.map(n => `<article class="card">${media(n)}<div class="card__row"><h3><a href="../${n.slug}/">${esc(n.title)}</a></h3>${live(n)}</div><p>${esc(n.summary)}</p></article>`).join('')}</section>
 </main>`,
   });
 });

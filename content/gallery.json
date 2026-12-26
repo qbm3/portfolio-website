@@ -8,13 +8,13 @@
   "items": [
     {
       "image": "assets/img/elementpay-screen-1.webp",
-      "title": "ElementPay website",
+      "title": "ElementPay opening section",
       "category": "Websites"
     },
     {
-      "image": "assets/img/nobo-bag.webp",
-      "title": "Nobo shopping bag",
-      "category": "Graphics"
+      "image": "assets/img/eco-screen-1.webp",
+      "title": "Eco One opening section",
+      "category": "Websites"
     },
     {
       "image": "assets/img/managai-screen-2.webp",
@@ -22,19 +22,14 @@
       "category": "Product"
     },
     {
-      "image": "assets/img/brand-quickmenu.webp",
-      "title": "QuickMenu logo",
-      "category": "Brand identity"
-    },
-    {
-      "image": "assets/img/dansona-screen-1.webp",
-      "title": "Dansona website",
+      "image": "assets/img/quickmenu-screen-2.webp",
+      "title": "QuickMenu video section",
       "category": "Websites"
     },
     {
-      "image": "assets/img/elementpay-3.webp",
-      "title": "ElementPay metal globe",
-      "category": "Graphics"
+      "image": "assets/img/dansona-screen-1.webp",
+      "title": "Dansona opening section",
+      "category": "Websites"
     },
     {
       "image": "assets/img/nobo-screen-1.webp",
@@ -42,19 +37,14 @@
       "category": "Product"
     },
     {
-      "image": "assets/img/brand-dansona.webp",
-      "title": "Dansona logo",
-      "category": "Brand identity"
-    },
-    {
       "image": "assets/img/mpr-screen-1.webp",
-      "title": "Ministry of Petroleum website",
+      "title": "Ministry of Petroleum opening section",
       "category": "Websites"
     },
     {
-      "image": "assets/img/dansona-cover.webp",
-      "title": "Dansona glass lettering",
-      "category": "Graphics"
+      "image": "assets/img/eco-screen-4.webp",
+      "title": "Eco One before and after",
+      "category": "Websites"
     },
     {
       "image": "assets/img/quickmenu-screen-4.webp",
@@ -62,9 +52,19 @@
       "category": "Product"
     },
     {
-      "image": "assets/img/brand-nobo.webp",
-      "title": "Nobo symbol",
-      "category": "Brand identity"
+      "image": "assets/img/elementpay-screen-3.webp",
+      "title": "ElementPay services",
+      "category": "Websites"
+    },
+    {
+      "image": "assets/img/managai-screen-4.webp",
+      "title": "Managai pricing",
+      "category": "Websites"
+    },
+    {
+      "image": "assets/img/eco-screen-3.webp",
+      "title": "Eco One service tiers",
+      "category": "Product"
     }
   ]
 }

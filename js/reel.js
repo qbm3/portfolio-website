@@ -7,7 +7,7 @@ const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const mix = (a, b, t) => a + (b - a) * t;
 
-const HOLD = 6;    // seconds a slide stays on the screen
+const HOLD = 6;    // seconds a slide stays when its film can't play
 const GAP = 8;     // space around a full slide, in pixels
 const DEPTH = 2.5; // how much smaller slides get towards the back of the ring
 
@@ -23,12 +23,18 @@ void main(){
 }`;
 const fragment = /* glsl */`
 precision highp float;
-uniform sampler2D tMap; uniform vec2 uSize; uniform float uRadius, uAlpha;
+uniform sampler2D tMap, tFilm; uniform vec2 uSize, uFull; uniform vec4 uRect; uniform float uRadius, uAlpha, uFilm, uCorner;
 varying vec2 vUv;
 void main(){
   vec2 q = abs((vUv - .5) * uSize) - uSize * .5 + uRadius;
   float edge = length(max(q, 0.)) + min(max(q.x, q.y), 0.) - uRadius;
-  gl_FragColor = vec4(texture2D(tMap, vUv).rgb, uAlpha * (1. - smoothstep(-.75, .75, edge)));
+  vec3 c = texture2D(tMap, vUv).rgb;
+  // The film plays in the browser window drawn on the slide.
+  vec2 at = (vec2(vUv.x, 1. - vUv.y) * uFull - uRect.xy) / uRect.zw;
+  vec2 k = abs((at - .5) * uRect.zw) - uRect.zw * .5 + uCorner;
+  float win = length(max(k, 0.)) + min(max(k.x, k.y), 0.) - uCorner;
+  c = mix(c, texture2D(tFilm, vec2(at.x, 1. - at.y)).rgb, uFilm * (1. - smoothstep(-.75, .75, win)));
+  gl_FragColor = vec4(c, uAlpha * (1. - smoothstep(-.75, .75, edge)));
 }`;
 
 export function createReel(works) {
@@ -45,13 +51,14 @@ export function createReel(works) {
   const geometry = new Plane(gl, { widthSegments: 32, heightSegments: 32 });
   const slides = data.map(d => {
     const texture = new Texture(gl, { generateMipmaps: true, minFilter: gl.LINEAR_MIPMAP_LINEAR, anisotropy: 8 });
+    const film = new Texture(gl, { generateMipmaps: true, minFilter: gl.LINEAR_MIPMAP_LINEAR, magFilter: gl.LINEAR });
     const program = new Program(gl, {
       vertex, fragment, transparent: true, depthTest: false, depthWrite: false, cullFace: false,
-      uniforms: { tMap: { value: texture }, uCenter: { value: [0, 0] }, uSize: { value: [1, 1] }, uView: { value: [1, 1] }, uWarp: { value: 0 }, uRadius: { value: 12 }, uAlpha: { value: 0 } },
+      uniforms: { tMap: { value: texture }, tFilm: { value: film }, uFilm: { value: 0 }, uFull: { value: [1, 1] }, uRect: { value: [0, 0, 1, 1] }, uCorner: { value: 16 }, uCenter: { value: [0, 0] }, uSize: { value: [1, 1] }, uView: { value: [1, 1] }, uWarp: { value: 0 }, uRadius: { value: 12 }, uAlpha: { value: 0 } },
     });
     const mesh = new Mesh(gl, { geometry, program, frustumCulled: false });
     mesh.setParent(scene);
-    return { ...d, texture, mesh, u: program.uniforms, frame: 0, tone: '#fff', canvas: document.createElement('canvas'), images: [] };
+    return { ...d, texture, film, mesh, u: program.uniforms, tone: '#fff', canvas: document.createElement('canvas'), still: null, player: null, shown: -1 };
   });
 
   const words = shots.map(s => {
@@ -68,34 +75,50 @@ export function createReel(works) {
   let lastZoom = 0;
 
   /* ---------- Pictures ---------- */
-  const load = (slide, k) => (slide.images[k] ??= (() => { const i = new Image(); i.src = slide.frames[k].src; return i.decode().then(() => i, () => null); })());
+  const load = slide => (slide.still ??= (() => { const i = new Image(); i.src = slide.poster; return i.decode().then(() => i, () => null); })());
+  function player(slide) {
+    if (still) return null;
+    if (!slide.player) {
+      const v = slide.player = document.createElement('video');
+      v.muted = v.playsInline = true; v.preload = 'auto'; v.src = slide.video;
+    }
+    return slide.player;
+  }
+  function play() {
+    const v = player(slides[now]);
+    if (v) { v.currentTime = 0; v.play().catch(() => { /* the still picture stays */ }); }
+    player(slides[(now + 1) % n]);
+  }
+  // Passes a new film frame to the graphics card. True when the picture changed.
+  function refresh(slide) {
+    const v = slide.player;
+    if (!v || v.readyState < 2 || !v.currentTime || v.currentTime === slide.shown) return false;
+    slide.shown = v.currentTime;
+    slide.film.image = v; slide.film.needsUpdate = true;
+    slide.u.uFilm.value = 1;
+    return true;
+  }
   const probe = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
   probe.canvas.width = probe.canvas.height = 1;
   const pixel = (src, x, y) => { probe.drawImage(src, x, y, 1, 1, 0, 0, 1, 1); return [...probe.getImageData(0, 0, 1, 1).data]; };
 
-  async function paint(slide, k) {
-    slide.frame = k;
-    const im = await load(slide, k);
-    if (!im || slide.frame !== k) return;
+  async function paint(slide) {
+    const im = await load(slide);
+    if (!im) return;
     const vw = W - GAP * 2, vh = H - GAP * 2, small = W < 700;
     const ratio = Math.min(renderer.dpr, 2000 / Math.max(vw, vh));
     const c = slide.canvas, x = c.getContext('2d');
     c.width = Math.round(vw * ratio); c.height = Math.round(vh * ratio);
     x.setTransform(ratio, 0, 0, ratio, 0, 0);
     x.imageSmoothingQuality = 'high';
-    const { type } = slide.frames[k], iw = im.naturalWidth, ih = im.naturalHeight;
-    if (type === 'web') { // a website on the project's colour
-      x.fillStyle = slide.color; x.fillRect(0, 0, vw, vh);
-      const w = small ? vw * 0.9 : Math.min(vw * 0.64, vh * 0.74 * iw / ih), h = w * ih / iw;
-      const l = (vw - w) / 2, t = (vh - h) / 2 - (small ? vh * 0.06 : vh * 0.015), r = small ? 10 : 16;
-      x.save(); x.shadowColor = 'rgba(0,0,0,.28)'; x.shadowBlur = 60 * ratio; x.shadowOffsetY = 24 * ratio;
-      x.fillStyle = '#111'; x.beginPath(); x.roundRect(l, t, w, h, r); x.fill(); x.restore();
-      x.save(); x.beginPath(); x.roundRect(l, t, w, h, r); x.clip(); x.drawImage(im, l, t, w, h); x.restore();
-    } else { // "art" sits whole on its own background, "full" covers the slide
-      x.fillStyle = `rgb(${pixel(im, 2, 2).slice(0, 3)})`; x.fillRect(0, 0, vw, vh);
-      const z = (type === 'full' ? Math.max : Math.min)(vw / iw, vh / ih);
-      x.drawImage(im, (vw - iw * z) / 2, (vh - ih * z) / 2, iw * z, ih * z);
-    }
+    const iw = im.naturalWidth, ih = im.naturalHeight;
+    x.fillStyle = slide.color; x.fillRect(0, 0, vw, vh);
+    const w = small ? vw * 0.9 : Math.min(vw * 0.64, vh * 0.74 * iw / ih), h = w * ih / iw;
+    const l = (vw - w) / 2, t = (vh - h) / 2 - (small ? vh * 0.06 : vh * 0.015), corner = small ? 10 : 16;
+    x.save(); x.shadowColor = 'rgba(0,0,0,.28)'; x.shadowBlur = 60 * ratio; x.shadowOffsetY = 24 * ratio;
+    x.fillStyle = '#111'; x.beginPath(); x.roundRect(l, t, w, h, corner); x.fill(); x.restore();
+    x.save(); x.beginPath(); x.roundRect(l, t, w, h, corner); x.clip(); x.drawImage(im, l, t, w, h); x.restore();
+    slide.u.uFull.value = [vw, vh]; slide.u.uRect.value = [l, t, w, h]; slide.u.uCorner.value = corner;
     const [r, g, b] = pixel(c, c.width * 0.04, c.height * (small ? 0.8 : 0.5)); // where the title sits
     slide.tone = r * 0.3 + g * 0.59 + b * 0.11 > 150 ? '#141414' : '#fff';
     slide.texture.image = c; slide.texture.needsUpdate = true;
@@ -144,6 +167,7 @@ export function createReel(works) {
     overlay.style.color = slides[now].tone;
     count.textContent = `${String(now + 1).padStart(2, '0')} / ${String(n).padStart(2, '0')}`;
     const d = still ? 0 : 1;
+    play();
     gsap.fromTo(words[now], { yPercent: 115 }, { yPercent: 0, duration: 0.7 * d, stagger: 0.07 * d, ease: 'power4.out', overwrite: true });
     gsap.fromTo([$('.live', el), count], { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.5 * d, delay: 0.1 * d, overwrite: true });
   }
@@ -155,7 +179,7 @@ export function createReel(works) {
   }
   function finish() {
     busy = false; tl = null; s.zoom = 0; s.warp = 0; lastZoom = 0;
-    slides.forEach((o, i) => { if (i !== now && o.frame) paint(o, 0); });
+    slides.forEach((o, i) => { if (i !== now) { o.player?.pause(); o.u.uFilm.value = 0; o.shown = -1; } });
     draw();
   }
   function goTo(target, short) {
@@ -180,15 +204,19 @@ export function createReel(works) {
       const v = (s.zoom - lastZoom) / Math.max(dt, 0.004);
       lastZoom = s.zoom;
       s.warp += (gsap.utils.clamp(-0.05, 0.05, v * 0.013) - s.warp) * Math.min(1, dt * 16);
+      refresh(slides[now]);
       draw();
       return;
     }
-    if (still || drag || hold) return;
+    if (still) return;
     timer += dt;
-    setProgress(Math.min(1, timer / HOLD));
-    const slide = slides[now], k = Math.min(slide.frames.length - 1, Math.floor(timer / HOLD * slide.frames.length));
-    if (k !== slide.frame && timer < HOLD) paint(slide, k);
-    if (timer >= HOLD) goTo(Math.round(s.pos) + 1);
+    const v = slides[now].player;
+    if (refresh(slides[now])) draw();
+    // Follow the film; if it can't play, count the seconds instead.
+    const filming = v && v.duration && v.currentTime > 0;
+    const p = filming ? v.currentTime / v.duration : timer < 2.5 && v && !v.error ? 0 : (timer - 2.5) / HOLD;
+    setProgress(Math.min(1, p));
+    if (p >= 0.995 && !drag && !hold) goTo(Math.round(s.pos) + 1);
   });
 
   /* ---------- Drag, click, wheel and keys ---------- */
@@ -240,12 +268,12 @@ export function createReel(works) {
     a.addEventListener('blur', () => { hold = false; });
   });
 
-  new IntersectionObserver(([e]) => { visible = e.isIntersecting; }, { threshold: 0.35 }).observe(reel);
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; const v = slides[now].player; if (on && !busy && v) { if (visible) v.play().catch(() => {}); else v.pause(); } }, { threshold: 0.35 }).observe(reel);
   let wait;
   addEventListener('resize', () => {
     if (!on) return;
     clearTimeout(wait);
-    wait = setTimeout(() => { if (on && (W !== reel.clientWidth || H !== reel.clientHeight)) { measure(); slides.forEach(o => paint(o, o.frame)); draw(); } }, 120);
+    wait = setTimeout(() => { if (on && (W !== reel.clientWidth || H !== reel.clientHeight)) { measure(); slides.forEach(paint); draw(); } }, 120);
   });
 
   return {
@@ -259,8 +287,8 @@ export function createReel(works) {
       busy = true; s.zoom = lastZoom = 1; s.warp = 0;
       const end = Math.round(s.pos);
       s.pos = end - 1.6;
-      const first = slides.map(o => paint(o, 0));
-      slides.forEach(o => o.frames.forEach((f, k) => load(o, k)));
+      const first = slides.map(paint);
+      player(slides[((end % n) + n) % n]);
       await Promise.race([Promise.all(first), new Promise(r => setTimeout(r, 1500))]);
       if (!on) return;
       lenis?.resize();
@@ -273,6 +301,6 @@ export function createReel(works) {
           .add(showText, 1.45);
       }
     },
-    stop() { on = false; busy = false; tl?.kill(); tl = null; setProgress(0); overlay.style.color = ''; },
+    stop() { on = false; busy = false; tl?.kill(); tl = null; setProgress(0); overlay.style.color = ''; slides.forEach(o => o.player?.pause()); },
   };
 }
