@@ -25,4 +25,4 @@ Copy a file in `content/projects/`, give it a short lowercase name, and fill it 
 - Neue Montreal by Pangram Pangram, free for personal and portfolio use
 - Google Sans Code by Google, SIL Open Font License
 - [GSAP](https://gsap.com), [Lenis](https://lenis.dev) and [OGL](https://github.com/oframe/ogl)
-- Stand-in photos on the About page are from [Unsplash](https://unsplash.com)
+- About page photos belong to Shalom. One match photo is by Narcissus Studio (credited in the picture)

@@ -5,14 +5,35 @@
     "I like small details that people feel before they notice them, such as how a menu opens, how a page settles, or how little someone has to read before they know what to do.",
     "Away from the screen you'll find me listening to music, taking photos or watching football."
   ],
-  "portrait": "",
+  "portrait": "assets/img/portrait.webp",
   "photos": [
-    { "image": "assets/img/life-7.webp", "alt": "A desk with a monitor and keyboard" },
-    { "image": "assets/img/life-1.webp", "alt": "Lagos Island seen from above" },
-    { "image": "assets/img/life-3.webp", "alt": "Hands holding a medium format film camera" },
-    { "image": "assets/img/life-4.webp", "alt": "A boot resting on a football" },
-    { "image": "assets/img/life-2.webp", "alt": "A record playing on a wooden turntable" },
-    { "image": "assets/img/life-6.webp", "alt": "Pieces on a chess board" },
-    { "image": "assets/img/life-5.webp", "alt": "Headphones on a stand" }
+    {
+      "image": "assets/img/me-1.webp",
+      "alt": "In a striped jumper, taking a mirror photo"
+    },
+    {
+      "image": "assets/img/me-2.webp",
+      "alt": "Working on a laptop in a busy shared workspace"
+    },
+    {
+      "image": "assets/img/me-3.webp",
+      "alt": "Standing on a football pitch in a red and white shirt"
+    },
+    {
+      "image": "assets/img/me-4.webp",
+      "alt": "A selfie in NYSC uniform with a crowd of corps members"
+    },
+    {
+      "image": "assets/img/me-5.webp",
+      "alt": "On the pitch during a football match, in black and white"
+    },
+    {
+      "image": "assets/img/me-6.webp",
+      "alt": "A selfie on a sunny road in a green Nigeria shirt"
+    },
+    {
+      "image": "assets/img/me-7.webp",
+      "alt": "Playing the ball during a football match in the rain"
+    }
   ]
 }

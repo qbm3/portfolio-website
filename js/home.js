@@ -1,4 +1,5 @@
 import { opened, lenis, still, setActive } from './site.js';
+import { createReel } from './reel.js';
 const { gsap } = window;
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -59,145 +60,45 @@ if (!still) {
   opened.then(() => cards.forEach(c => seen.observe(c)));
 }
 
-/* ---------- Works: rotating view ---------- */
-const slides = $$('.slide'), infos = $$('.info');
-const n = slides.length;
-const HOLD = 4.4;
-let on = false, visible = false, hover = false, drag = null, pos = 0, active = -1, turn = null, rest = 0, width = 0, step = 0, bend = 0, lastPos = 0;
-const wrap = d => ((d + n / 2) % n + n) % n - n / 2;
-
-function measure() {
-  const h = $('.reel__track').clientHeight, w = reel.clientWidth;
-  width = w < 700 ? Math.min(w * 0.76, h * 0.8) : Math.min(w * 0.36, h * 0.92);
-  step = width + (w < 700 ? 10 : 16);
-  reel.style.setProperty('--card', `${Math.round(width)}px`);
-  slides.forEach(s => { s.style.width = `${width}px`; s.style.marginLeft = `${-width / 2}px`; });
-}
-function draw() {
-  // The turn follows how fast the row is moving, so it settles flat.
-  bend += ((pos - lastPos) * 220 - bend) * 0.12;
-  lastPos = pos;
-  slides.forEach((s, i) => {
-    const d = wrap(i - pos), a = Math.min(Math.abs(d), 1);
-    s.style.visibility = Math.abs(d) * step > reel.clientWidth / 2 + width ? 'hidden' : 'visible';
-    s.style.transform = `translate3d(${d * step}px,0,0) rotateY(${gsap.utils.clamp(-24, 24, bend)}deg)`;
-    s.lastElementChild.style.opacity = a * 0.62;
-  });
-  const now = ((Math.round(pos) % n) + n) % n;
-  if (now !== active) {
-    const forward = active < 0 || wrap(now - active) > 0;
-    const old = infos[active];
-    if (old) gsap.to(old, { autoAlpha: 0, x: forward ? -24 : 24, duration: 0.3, overwrite: true });
-    gsap.fromTo(infos[now], { autoAlpha: 0, x: forward ? 24 : -24 }, { autoAlpha: 1, x: 0, duration: still ? 0 : 0.6, delay: old ? 0.12 : 0, ease: 'power3.out', overwrite: true });
-    active = now;
-    slides.forEach((s, i) => { s.classList.toggle('is-on', i === now); s.tabIndex = i === now ? 0 : -1; });
-    rest = 0;
-  }
-}
-function goTo(p) {
-  turn?.kill();
-  const o = { p: pos };
-  turn = gsap.to(o, { p, duration: still ? 0 : 1.25, ease: 'power3.inOut', onUpdate: () => { pos = o.p; }, onComplete: () => { pos = p; turn = null; rest = 0; } });
-}
-gsap.ticker.add((t, dt) => {
-  if (!on || !visible) return;
-  if (!turn && !drag && !hover && !still) { rest += dt / 1000; if (rest > HOLD) goTo(Math.round(pos) + 1); }
-  draw();
-});
-
-reel.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && e.target.closest) hover = true; });
-reel.addEventListener('pointerleave', () => { hover = false; });
-reel.addEventListener('pointerdown', e => {
-  if (e.button || e.target.closest('.reel__info')) return;
-  turn?.kill(); turn = null;
-  drag = { x: e.clientX, pos, id: e.pointerId, moved: false, v: 0, lx: e.clientX, lt: e.timeStamp };
-});
-addEventListener('pointermove', e => {
-  if (!drag || e.pointerId !== drag.id) return;
-  const dx = e.clientX - drag.x;
-  if (!drag.moved && Math.abs(dx) > 6) { drag.moved = true; reel.classList.add('is-drag'); }
-  if (!drag.moved) return;
-  pos = drag.pos - dx / step;
-  const dt = e.timeStamp - drag.lt;
-  if (dt > 0) { drag.v = 0.6 * drag.v + 0.4 * ((e.clientX - drag.lx) / dt); drag.lx = e.clientX; drag.lt = e.timeStamp; }
-});
-let justDragged = false;
-const drop = e => {
-  if (!drag || e.pointerId !== drag.id) return;
-  const d = drag; drag = null;
-  reel.classList.remove('is-drag');
-  if (d.moved) { justDragged = true; setTimeout(() => { justDragged = false; }, 60); }
-  const flick = Math.abs(d.v) > 0.35 ? -Math.sign(d.v) * 0.5 : 0;
-  if (d.moved || !Number.isInteger(pos)) goTo(Math.round(pos + flick));
-};
-addEventListener('pointerup', drop);
-addEventListener('pointercancel', drop);
-reel.addEventListener('dragstart', e => e.preventDefault());
-reel.addEventListener('click', e => {
-  const s = e.target.closest('.slide');
-  if (!s) return;
-  const i = slides.indexOf(s);
-  if (justDragged) { e.preventDefault(); return; }
-  if (i !== active) { e.preventDefault(); goTo(Math.round(pos) + Math.round(wrap(i - pos))); }
-});
-let wheelLock = 0;
-reel.addEventListener('wheel', e => {
-  if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
-  e.preventDefault();
-  if (e.timeStamp < wheelLock || Math.abs(e.deltaX) < 8) return;
-  wheelLock = e.timeStamp + 900;
-  goTo(Math.round(pos) + Math.sign(e.deltaX));
-}, { passive: false });
-reel.addEventListener('keydown', e => {
-  const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
-  if (d) { e.preventDefault(); goTo(Math.round(pos) + d); }
-});
-
-/* ---------- Switching between the two ---------- */
+/* ---------- Switching between the grid and the rotating view ---------- */
 const buttons = $$('.views button', works);
-function setDark() {
-  const r = works.getBoundingClientRect();
-  document.body.classList.toggle('is-dark', on && r.top < innerHeight * 0.55 && r.bottom > innerHeight * 0.45);
-}
+let on = false, rotating = null;
 async function show(view) {
   const next = view === 'motion';
   if (next === on) return;
+  if (next && !rotating) {
+    try { rotating = createReel(works); rotating.onLost(() => show('grid')); }
+    catch (err) { // no 3D on this device: keep the grid
+      console.warn('Showing the grid instead:', err.message);
+      $('.views', works).hidden = true;
+      return;
+    }
+  }
   on = next;
   buttons.forEach(b => b.setAttribute('aria-pressed', b.dataset.view === view));
-  if (next) $$('img[data-src]', reel).forEach(i => { i.src = i.dataset.src; i.removeAttribute('data-src'); });
   const out = next ? grid : reel, into = next ? reel : grid;
-  if (!still) await gsap.to(out, { autoAlpha: 0, y: next ? 30 : 0, duration: 0.35, ease: 'power2.in' });
-  if ((view === 'motion') !== on) return;
+  if (!still) await gsap.to(out, { autoAlpha: 0, duration: 0.3, ease: 'power2.in' });
+  if (next !== on) return;
+  if (!next) rotating.stop();
+  works.classList.toggle('is-reel', next);
   out.hidden = true; into.hidden = false;
-  gsap.set(out, { clearProps: 'all' });
-  lenis?.resize();
   gsap.killTweensOf(into);
-  gsap.set(into, { clearProps: 'all' });
+  gsap.set([out, into], { clearProps: 'all' });
+  lenis?.resize();
   if (next) {
-    measure(); active = -1; bend = 0; draw();
-    if (lenis) lenis.scrollTo(works, { duration: 0.9, offset: -14 }); else works.scrollIntoView();
-    if (!still) {
-      const o = { p: Math.round(pos) - 1.6 };
-      const end = Math.round(pos);
-      pos = lastPos = o.p;
-      turn = gsap.to(o, { p: end, duration: 1.5, ease: 'power4.out', onUpdate: () => { pos = o.p; }, onComplete: () => { pos = end; turn = null; } });
-      gsap.from(reel, { autoAlpha: 0, duration: 0.5 });
-    }
+    if (lenis) lenis.scrollTo(works, { duration: 0.8, offset: 0 }); else works.scrollIntoView();
+    rotating.start();
   } else {
     gsap.set(cards, { autoAlpha: 1, scale: 1, y: 0, clearProps: 'transform' });
     if (!still) gsap.from(cards, { autoAlpha: 0, y: 40, duration: 0.8, stagger: 0.05, ease: 'power4.out', clearProps: 'transform' });
   }
-  setDark();
 }
 buttons.forEach(b => b.addEventListener('click', () => show(b.dataset.view)));
-addEventListener('resize', () => { if (on) { measure(); draw(); } });
-new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(reel);
 
 /* ---------- Bottom navigation follows the scroll ---------- */
 let queued = false;
 function onScroll() {
   queued = false;
-  setDark();
   const r = works.getBoundingClientRect();
   setActive(r.top < innerHeight * 0.45 && r.bottom > innerHeight * 0.3 ? 'work' : 'home');
 }

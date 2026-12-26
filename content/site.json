@@ -5,15 +5,27 @@
   "description": "chukkaemmanuel is a design and AI product engineer in Lagos, working on product design, web design and AI interfaces.",
   "focus": "Product design, web design and development, and interfaces for AI products.",
   "openTo": "Full-time and contract roles in design and development.",
-  "email": "",
+  "email": "mailechukwuka@gmail.com",
   "location": "Lagos, NG",
   "timezone": "Africa/Lagos",
   "timezoneLabel": "WAT",
   "cv": "",
   "socials": [
-    { "label": "LinkedIn", "url": "" },
-    { "label": "Instagram", "url": "" },
-    { "label": "Dribbble", "url": "" },
-    { "label": "Behance", "url": "" }
+    {
+      "label": "LinkedIn",
+      "url": ""
+    },
+    {
+      "label": "Instagram",
+      "url": "https://www.instagram.com/super3mmanuel/"
+    },
+    {
+      "label": "Dribbble",
+      "url": "https://dribbble.com/chukkaemmanuel"
+    },
+    {
+      "label": "Behance",
+      "url": "https://www.behance.net/chuel"
+    }
   ]
 }

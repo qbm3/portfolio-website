@@ -14,6 +14,23 @@ if (lenis) {
   gsap.ticker.lagSmoothing(0);
 }
 
+/* ---------- Light and dark ---------- */
+const themeButton = $('.theme');
+function paintTheme(mode) {
+  root.dataset.theme = mode;
+  $('meta[name=theme-color]').content = mode === 'dark' ? '#141414' : '#ffffff';
+  themeButton.setAttribute('aria-label', mode === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
+}
+const saved = () => { try { return localStorage.getItem('theme'); } catch { return null; } };
+paintTheme(root.dataset.theme);
+themeButton.addEventListener('click', () => {
+  const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+  try { localStorage.setItem('theme', next); } catch { /* private mode */ }
+  paintTheme(next);
+});
+// Until the visitor picks one, follow their device.
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', e => { if (!saved()) paintTheme(e.matches ? 'dark' : 'light'); });
+
 /* ---------- Page load ---------- */
 const loader = $('.loader');
 const main = $('main');
@@ -32,22 +49,70 @@ function openPage() {
   });
 }
 
+// Counts finished pictures and fonts, so both loaders follow the real download.
+function watchDownload() {
+  const pictures = $$('main img[src]').filter(i => i.loading !== 'lazy');
+  const state = { loaded: 0, total: pictures.length + 1 };
+  const tick = () => { state.loaded++; };
+  document.fonts.ready.then(tick);
+  pictures.forEach(i => (i.complete ? tick() : ['load', 'error'].forEach(e => i.addEventListener(e, tick, { once: true }))));
+  return state;
+}
+
+/* LOADER 2, in use: the name fills with light from left to right while a line runs along the bottom. */
+async function firstLoad() {
+  lenis?.stop();
+  const fill = $('.loader__fill'), bar = $('.loader__bar'), lines = $$('.loader__say span');
+  const state = watchDownload();
+  const shown = { p: 0 };
+  const start = performance.now();
+  let greeted = false;
+  gsap.set(lines, { yPercent: 120 });
+  gsap.set('.loader__say', { visibility: 'visible' });
+  gsap.to(lines[0], { yPercent: 0, duration: 0.6, ease: 'power3.out', delay: 0.15 });
+  await new Promise(done => {
+    const step = () => {
+      const time = performance.now() - start;
+      // Never faster than 2.2s, never held up past 6s.
+      const real = time > 6000 ? 1 : state.loaded / state.total;
+      const goal = Math.min(real, gsap.parseEase('sine.inOut')(Math.min(1, time / 2200)));
+      shown.p += (goal - shown.p) * 0.16;
+      if (goal === 1 && shown.p > 0.995) shown.p = 1;
+      fill.style.clipPath = `inset(-10% ${100 - shown.p * 100}% -10% 0)`;
+      bar.style.transform = `scaleX(${shown.p})`;
+      if (!greeted && shown.p > 0.6) {
+        greeted = true;
+        gsap.to(lines[0], { yPercent: -120, duration: 0.5, ease: 'power3.inOut', overwrite: true });
+        gsap.to(lines[1], { yPercent: 0, duration: 0.5, ease: 'power3.inOut' });
+      }
+      if (shown.p === 1) { gsap.ticker.remove(step); done(); }
+    };
+    gsap.ticker.add(step);
+  });
+  gsap.to(lines[1], { yPercent: -120, duration: 0.4, ease: 'power3.in', delay: 0.1 });
+  gsap.set(bar, { transformOrigin: 'right' });
+  gsap.to(bar, { scaleX: 0, duration: 0.55, ease: 'power3.inOut', delay: 0.15 });
+  await new Promise(r => gsap.delayedCall(0.5, r));
+  gsap.to('.loader__name', { autoAlpha: 0, duration: 0.45, ease: 'power1.in' });
+  await openPage();
+}
+
+/* LOADER 1, kept for later: a percentage climbing the right side.
+   To bring it back: 1) uncomment this and comment out LOADER 2 above,
+   2) swap the two loader lines in build.mjs, 3) swap the two loader blocks in css/site.css,
+   4) run node build.mjs.
+
 async function firstLoad() {
   lenis?.stop();
   const line = $('.loader__line i'), count = $('.loader__count');
-  const pictures = $$('main img[src]').filter(i => i.loading !== 'lazy');
-  let loaded = 0;
-  const total = pictures.length + 1;
-  const tick = () => { loaded++; };
-  document.fonts.ready.then(tick);
-  pictures.forEach(i => (i.complete ? tick() : ['load', 'error'].forEach(e => i.addEventListener(e, tick, { once: true }))));
+  const state = watchDownload();
   const shown = { p: 0 };
   const start = performance.now();
   await new Promise(done => {
     const step = () => {
       const time = performance.now() - start;
       // Follows the real download, never faster than 1.5s and never held up past 6s.
-      const real = time > 6000 ? 1 : loaded / total;
+      const real = time > 6000 ? 1 : state.loaded / state.total;
       const goal = Math.min(real, time / 1500);
       shown.p += (goal - shown.p) * 0.14;
       if (goal === 1 && shown.p > 0.995) shown.p = 1;
@@ -61,6 +126,7 @@ async function firstLoad() {
   });
   await openPage();
 }
+*/
 
 export const opened = still ? (store.set('seen', '1'), Promise.resolve())
   : firstVisit ? firstLoad() : new Promise(r => requestAnimationFrame(() => r(openPage())));
@@ -83,7 +149,7 @@ addEventListener('click', e => {
   if (still) return;
   e.preventDefault();
   lenis?.stop();
-  $$('.loader__line,.loader__count').forEach(n => { n.style.display = 'none'; });
+  $$('.loader > *').forEach(n => { n.style.display = 'none'; });
   loader.style.visibility = 'visible';
   gsap.killTweensOf(loader);
   gsap.fromTo(loader, { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.6, ease: 'power4.inOut', onComplete: () => { location.href = a.href; } });
@@ -95,6 +161,8 @@ addEventListener('pageshow', e => {
 /* ---------- Bottom navigation ---------- */
 const pill = $('.dock:not(.dock--case) .pill');
 let activeId = null;
+const fill = pill && $('.pill__fill i', pill);
+export function setProgress(p) { if (fill) fill.style.transform = `scaleX(${p})`; }
 export function setActive(id, instant = false) {
   if (!pill || id === activeId) return;
   const link = $(`[data-nav=${id}]`, pill), thumb = $('.pill__thumb', pill);

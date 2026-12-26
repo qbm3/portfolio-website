@@ -72,6 +72,7 @@ function toggle(state, focus = true) {
   if (state === isOpen) return;
   isOpen = state;
   openBtn.setAttribute('aria-expanded', state);
+  dock.classList.toggle('is-open', state);
   bar.inert = state; menu.inert = !state;
   const pill = $('.pill', menu);
   gsap.killTweensOf([bar, menu, pill, links, closeBtn]);
