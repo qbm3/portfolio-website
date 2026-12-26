@@ -1,0 +1,30 @@
+{
+  "order": 6,
+  "title": "Ministry of Petroleum",
+  "summary": "A design concept for a clearer government energy website.",
+  "live": "https://qbm3.github.io/mpr/",
+  "color": "#00382a",
+  "icon": "assets/icons/mpr.svg",
+  "cover": "assets/img/mpr-cover.webp",
+  "reel": [
+    "assets/img/mpr-reel-a.webp",
+    "assets/img/mpr-reel-b.webp"
+  ],
+  "headline": "A design concept for a clearer Ministry of Petroleum Resources website.",
+  "about": "This is an unofficial concept for Nigeria's Ministry of Petroleum Resources. Government sites hold a lot of information, so the question was how to make policies, news and agencies easy to find.",
+  "approach": "I treated the homepage as a front door. Large photography and one clear statement open the page, followed by the numbers, the people, the policies and the latest news, each in its own calm section.",
+  "outcome": "A responsive concept homepage, designed in Figma and built in code. It is a portfolio piece and not the official website.",
+  "screens": [
+    "assets/img/mpr-screen-1.webp",
+    "assets/img/mpr-screen-2.webp",
+    "assets/img/mpr-screen-3.webp",
+    "assets/img/mpr-screen-4.webp"
+  ],
+  "images": [
+    "assets/img/mpr-1.webp",
+    "assets/img/mpr-2.webp",
+    "assets/img/mpr-3.webp",
+    "assets/img/mpr-4.webp",
+    "assets/img/mpr-5.webp"
+  ]
+}

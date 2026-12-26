@@ -1,2 +1,27 @@
-# portfolio-website
-#portfolio-website
+# chukkaemmanuel portfolio
+
+A static site. Words and pictures live in `content/`, and `build.mjs` turns them into the pages.
+
+## Change something
+
+1. Edit a file in `content/`:
+   - `site.json`: name, opening sentence, email, social links, CV
+   - `about.json`: About page text, portrait and the moving photos
+   - `gallery.json`: gallery pictures and their categories
+   - `projects/<name>.json`: one file per project
+2. Put new pictures in `assets/img/` (WebP, PNG or JPEG).
+3. Run `node build.mjs` (Node 20 or newer, nothing to install), then commit everything.
+
+Pages such as `index.html`, `gallery/`, `about/` and `work/` are made by the build. Don't edit them by hand.
+
+To see the site on your computer, run `npx serve` in this folder.
+
+## Add a project
+
+Copy a file in `content/projects/`, give it a short lowercase name, and fill it in. `order` sets its place. A project with `"comingSoon": true` shows as a placeholder card.
+
+## Credits
+
+- Neue Montreal by Pangram Pangram, free for personal and portfolio use
+- [GSAP](https://gsap.com), [Lenis](https://lenis.dev) and [OGL](https://github.com/oframe/ogl)
+- Stand-in photos on the About page are from [Unsplash](https://unsplash.com)

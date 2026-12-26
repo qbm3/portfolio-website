@@ -1,0 +1,18 @@
+{
+  "intro": "I'm Chukka Emmanuel, a design and AI product engineer based in Lagos.",
+  "paragraphs": [
+    "I work on the whole journey of a digital product: the idea, the interface and the code that makes it real. Most of my time goes into websites, product screens and tools that use AI to make a hard task simpler.",
+    "I like small details that people feel before they notice them, such as how a menu opens, how a page settles, or how little someone has to read before they know what to do.",
+    "Away from the screen you'll find me listening to music, taking photos or watching football."
+  ],
+  "portrait": "",
+  "photos": [
+    { "image": "assets/img/life-7.webp", "alt": "A desk with a monitor and keyboard" },
+    { "image": "assets/img/life-1.webp", "alt": "Lagos Island seen from above" },
+    { "image": "assets/img/life-3.webp", "alt": "Hands holding a medium format film camera" },
+    { "image": "assets/img/life-4.webp", "alt": "A boot resting on a football" },
+    { "image": "assets/img/life-2.webp", "alt": "A record playing on a wooden turntable" },
+    { "image": "assets/img/life-6.webp", "alt": "Pieces on a chess board" },
+    { "image": "assets/img/life-5.webp", "alt": "Headphones on a stand" }
+  ]
+}

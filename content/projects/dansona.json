@@ -1,0 +1,30 @@
+{
+  "order": 4,
+  "title": "Dansona",
+  "summary": "A website for a fund backing ambitious African companies.",
+  "live": "https://qbm3.github.io/dansona/",
+  "color": "#f75b1c",
+  "icon": "assets/icons/dansona.svg",
+  "cover": "assets/img/dansona-cover.webp",
+  "reel": [
+    "assets/img/dansona-reel-a.webp",
+    "assets/img/dansona-reel-b.webp"
+  ],
+  "headline": "A website for a capital firm funding Africa's relentless growth.",
+  "about": "Dansona Capital connects African ventures to capital, networks and markets. The site needed to feel established to investors and human to founders.",
+  "approach": "I built the look around heat: a glowing outline of the continent, volcanic rock and deep orange. A classic serif keeps it serious, and portraits of the people behind the firm sit at the centre of the page.",
+  "outcome": "A responsive website, designed in Figma and built in code, with industry panels that open in place and a photo trail that follows the cursor.",
+  "screens": [
+    "assets/img/dansona-screen-1.webp",
+    "assets/img/dansona-screen-2.webp",
+    "assets/img/dansona-screen-3.webp",
+    "assets/img/dansona-screen-4.webp"
+  ],
+  "images": [
+    "assets/img/dansona-1.webp",
+    "assets/img/dansona-cover.webp",
+    "assets/img/dansona-3.webp",
+    "assets/img/dansona-4.webp",
+    "assets/img/dansona-5.webp"
+  ]
+}
