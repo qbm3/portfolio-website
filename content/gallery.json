@@ -1,0 +1,120 @@
+{
+  "categories": [
+    "Websites",
+    "Product",
+    "Brand identity",
+    "Marketing designs"
+  ],
+  "items": [
+    {
+      "image": "assets/img/elementpay-screen-1.webp",
+      "title": "ElementPay",
+      "category": "Websites"
+    },
+    {
+      "image": "assets/img/nobo-reel-a.webp",
+      "title": "Nobo shopping bag",
+      "category": "Marketing designs"
+    },
+    {
+      "image": "assets/img/elementpay-cover.webp",
+      "title": "ElementPay on a phone",
+      "category": "Product"
+    },
+    {
+      "image": "assets/img/brand-elementpay.webp",
+      "title": "ElementPay symbol",
+      "category": "Brand identity"
+    },
+    {
+      "image": "assets/img/quickmenu-2.webp",
+      "title": "QuickMenu",
+      "category": "Websites"
+    },
+    {
+      "image": "assets/img/dansona-cover.webp",
+      "title": "Dansona banner",
+      "category": "Marketing designs"
+    },
+    {
+      "image": "assets/img/managai-1.webp",
+      "title": "Managai report on WhatsApp",
+      "category": "Product"
+    },
+    {
+      "image": "assets/img/brand-quickmenu.webp",
+      "title": "QuickMenu logo",
+      "category": "Brand identity"
+    },
+    {
+      "image": "assets/img/nobo-screen-1.webp",
+      "title": "Nobo",
+      "category": "Websites"
+    },
+    {
+      "image": "assets/img/elementpay-reel-a.webp",
+      "title": "ElementPay card reader",
+      "category": "Marketing designs"
+    },
+    {
+      "image": "assets/img/nobo-1.webp",
+      "title": "Nobo store on a phone",
+      "category": "Product"
+    },
+    {
+      "image": "assets/img/brand-nobo.webp",
+      "title": "Nobo symbol",
+      "category": "Brand identity"
+    },
+    {
+      "image": "assets/img/dansona-screen-1.webp",
+      "title": "Dansona",
+      "category": "Websites"
+    },
+    {
+      "image": "assets/img/marketing-nobo-2.webp",
+      "title": "Nobo phone deals",
+      "category": "Marketing designs"
+    },
+    {
+      "image": "assets/img/managai-cover.webp",
+      "title": "Managai dashboard",
+      "category": "Product"
+    },
+    {
+      "image": "assets/img/brand-dansona.webp",
+      "title": "Dansona wordmark",
+      "category": "Brand identity"
+    },
+    {
+      "image": "assets/img/managai-screen-1.webp",
+      "title": "Managai",
+      "category": "Websites"
+    },
+    {
+      "image": "assets/img/quickmenu-reel-a.webp",
+      "title": "QuickMenu in hand",
+      "category": "Marketing designs"
+    },
+    {
+      "image": "assets/img/quickmenu-1.webp",
+      "title": "QuickMenu on a phone",
+      "category": "Product"
+    },
+    {
+      "image": "assets/img/brand-managai.webp",
+      "title": "Managai symbol",
+      "category": "Brand identity"
+    },
+    {
+      "image": "assets/img/mpr-screen-1.webp",
+      "title": "Ministry of Petroleum",
+      "category": "Websites"
+    },
+    {
+      "image": "assets/img/marketing-nobo-1.webp",
+      "title": "Nobo discount banner",
+      "category": "Marketing designs"
+    }
+  ]
+}

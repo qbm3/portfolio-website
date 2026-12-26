@@ -1,0 +1,30 @@
+{
+  "order": 5,
+  "title": "Managai",
+  "summary": "A page for an AI tool that sets goals and tracks teams.",
+  "live": "https://qbm3.github.io/managai/",
+  "color": "#0b66ff",
+  "icon": "assets/icons/managai.svg",
+  "cover": "assets/img/managai-cover.webp",
+  "reel": [
+    "assets/img/managai-reel-a.webp",
+    "assets/img/managai-reel-b.webp"
+  ],
+  "headline": "A landing page for an AI tool that helps businesses set goals and track progress.",
+  "about": "Managai gives business owners one place to set goals, follow how a team is doing and read insights written by AI. It also sends reports straight to WhatsApp.",
+  "approach": "I put the dashboard on the first screen so visitors see the product before they read about it. Each AI feature then gets a full screen of its own, paired with a person at work, so the tool feels useful and not abstract.",
+  "outcome": "A responsive landing page, designed in Figma and built in code, with stacked feature scenes that change as you scroll.",
+  "screens": [
+    "assets/img/managai-screen-1.webp",
+    "assets/img/managai-screen-2.webp",
+    "assets/img/managai-screen-3.webp",
+    "assets/img/managai-screen-4.webp"
+  ],
+  "images": [
+    "assets/img/managai-1.webp",
+    "assets/img/managai-2.webp",
+    "assets/img/managai-3.webp",
+    "assets/img/managai-4.webp",
+    "assets/img/managai-5.webp"
+  ]
+}
