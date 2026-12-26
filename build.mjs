@@ -41,6 +41,8 @@ const icons = {
   work: '<rect x="1.8" y="1.8" width="5.4" height="5.4" rx="1.5"/><rect x="8.8" y="1.8" width="5.4" height="5.4" rx="1.5"/><rect x="1.8" y="8.8" width="5.4" height="5.4" rx="1.5"/><rect x="8.8" y="8.8" width="5.4" height="5.4" rx="1.5"/>',
   gallery: '<rect x="4.4" y="2.2" width="7.2" height="11.6" rx="1.8"/><rect x="1" y="4.4" width="2" height="7.2" rx="1"/><rect x="13" y="4.4" width="2" height="7.2" rx="1"/>',
   about: '<circle cx="8" cy="4.6" r="3.1"/><path d="M8 9c-3.300 0-5.800 1.900-5.800 4.400 0 .6.4 1 1 1h9.600c.6 0 1-.4 1-1C13.800 10.900 11.300 9 8 9z"/>',
+  target: '<circle cx="8" cy="8" r="6.3" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="8" cy="8" r="3.4" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="8" cy="8" r="1.1"/>',
+  briefcase: '<path d="M5.4 4.6V3.4c0-.7.5-1.200 1.200-1.200h2.800c.7 0 1.200.5 1.200 1.200v1.200M1.700 8.300c1.900 1 4 1.500 6.300 1.500s4.400-.5 6.300-1.500M8 9v1.500" fill="none" stroke="currentColor" stroke-width="1.300" stroke-linecap="round"/><rect x="1.700" y="4.600" width="12.600" height="9.200" rx="2" fill="none" stroke="currentColor" stroke-width="1.300"/>',
   arrow: '<path d="M4.500 11.500 11.500 4.500M5.800 4.500h5.700v5.700" fill="none" stroke="currentColor" stroke-width="1.400" stroke-linecap="round" stroke-linejoin="round"/>',
   copy: '<rect x="5.500" y="5.500" width="8" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="1.300"/><path d="M3.600 10.400h-.2a1.400 1.400 0 0 1-1.400-1.400V3.900c0-1 .8-1.900 1.900-1.900H9c.8 0 1.400.6 1.400 1.400v.2" fill="none" stroke="currentColor" stroke-width="1.300" stroke-linecap="round"/>',
   close: '<path d="m4 4 8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.500" stroke-linecap="round"/>',
@@ -153,7 +155,7 @@ page({
   body: `<header class="top"><a class="logo" href="@/">${esc(site.name)}</a><div class="top__right">${clock()}${contact('btn btn--small')}</div></header>
 <main id="main">
 <section class="hero"><h1><span>${esc(site.headline)}</span> ${esc(site.headlineRest)}</h1>
-<dl class="facts"><div><dt><i class="mark mark--square"></i>Focused on</dt><dd>${esc(site.focus)}</dd></div><div><dt><i class="mark"></i>Open to</dt><dd>${esc(site.openTo)}</dd></div></dl></section>
+<dl class="facts"><div><dt>${icon('target')}Focused on</dt><dd>${esc(site.focus)}</dd></div><div><dt>${icon('briefcase')}Open to</dt><dd>${esc(site.openTo)}</dd></div></dl></section>
 <section class="works" id="work" aria-labelledby="works-title">
 <div class="works__head"><h2 id="works-title">Works</h2>${views('Grid view', 'Rotating view', 'grid')}</div>
 <div class="grid">${columns(projects, 3).map(c => `<div class="grid__col">${c.items.map(([p, i]) => card(p, i)).join('\n')}</div>`).join('\n')}</div>
@@ -166,15 +168,14 @@ page({
 
 const slugify = s => s.toLowerCase().replace(/\W+/g, '-');
 page({
-  out: 'gallery/index.html', id: 'gallery', title: `Gallery | ${site.name}`, description: `Websites, product screens, brand identity and marketing designs by ${site.name}.`, scripts: ['gallery'],
+  out: 'gallery/index.html', id: 'gallery', title: `Gallery | ${site.name}`, description: `Websites, product screens, brand identity and graphics by ${site.name}.`, scripts: ['gallery'],
   body: `<main id="main" class="gallery" data-view="motion">
 <div class="gallery__head"><h1>Gallery</h1><div class="gallery__tools">${views('Grid view', 'Moving view', 'motion')}
 <div class="filters" role="group" aria-label="Filter"><button type="button" data-filter="all" aria-pressed="true">All</button>${gallery.categories.map(c => `<button type="button" data-filter="${slugify(c)}" aria-pressed="false">${esc(c)}</button>`).join('')}</div></div></div>
 <div class="stage"><canvas aria-hidden="true"></canvas></div>
-<p class="gallery__caption" aria-hidden="true"><span></span><small></small></p>
 <div class="wall">${gallery.items.map(g => `<button class="wall__item" type="button" data-cat="${slugify(g.category)}" data-label="${esc(g.category)}" data-title="${esc(g.title)}" aria-label="Open ${esc(g.title)}">${img(g.image, '')}</button>`).join('\n')}</div>
 </main>
-<div class="viewer" role="dialog" aria-modal="true" aria-label="Picture" hidden><div class="viewer__bg"></div><img alt=""><p class="viewer__text"></p>
+<div class="viewer" role="dialog" aria-modal="true" aria-label="Picture" hidden><div class="viewer__bg"></div><img alt="">
 <button class="viewer__prev" type="button" aria-label="Previous picture">${icon('prev')}</button><button class="viewer__next" type="button" aria-label="Next picture">${icon('next')}</button><button class="viewer__close" type="button" aria-label="Close">${icon('close')}</button></div>`,
 });
 
