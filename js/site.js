@@ -128,8 +128,30 @@ async function firstLoad() {
 }
 */
 
+/* ---------- Page changes: ten shutters close over the old page and open on the new one ---------- */
+const shutter = $('.shutter'), blades = $$('.shutter i');
+async function openShutter() {
+  store.set('seen', '1');
+  shutter.style.animation = 'none';
+  // Open once the first pictures and letters are ready, but never keep anyone waiting.
+  const first = $$('main img[src]').filter(i => i.loading !== 'lazy').slice(0, 4).map(i => i.decode().catch(() => {}));
+  await Promise.race([Promise.all([document.fonts.ready, ...first]), new Promise(r => setTimeout(r, 700))]);
+  gsap.fromTo(main, { y: 70 }, { y: 0, duration: 1.15, ease: 'power3.out', clearProps: 'transform' });
+  gsap.fromTo(blades, { scaleY: 1, transformOrigin: '50% 0%' }, {
+    scaleY: 0, duration: 0.62, ease: 'power3.inOut', stagger: { each: 0.042, from: 'end' },
+    onComplete() { shutter.style.visibility = 'hidden'; lenis?.start(); },
+  });
+  await new Promise(r => gsap.delayedCall(0.38, r));
+}
+function closeShutter(then) {
+  shutter.style.animation = 'none'; shutter.style.visibility = 'visible';
+  gsap.killTweensOf([blades, main]);
+  gsap.to(main, { y: -36, duration: 0.9, ease: 'power2.in' });
+  gsap.fromTo(blades, { scaleY: 0, transformOrigin: '50% 100%' }, { scaleY: 1, duration: 0.5, ease: 'power3.inOut', stagger: { each: 0.036, from: 'end' }, onComplete: then });
+}
+
 export const opened = still ? (store.set('seen', '1'), Promise.resolve())
-  : firstVisit ? firstLoad() : new Promise(r => requestAnimationFrame(() => r(openPage())));
+  : firstVisit ? firstLoad() : openShutter();
 
 /* ---------- Leaving for another page of this site ---------- */
 addEventListener('click', e => {
@@ -149,14 +171,30 @@ addEventListener('click', e => {
   if (still) return;
   e.preventDefault();
   lenis?.stop();
-  $$('.loader > *').forEach(n => { n.style.display = 'none'; });
-  loader.style.visibility = 'visible';
-  gsap.killTweensOf(loader);
-  gsap.fromTo(loader, { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.6, ease: 'power4.inOut', onComplete: () => { location.href = a.href; } });
+  closeShutter(() => { location.href = a.href; });
 });
 addEventListener('pageshow', e => {
-  if (e.persisted) { gsap.killTweensOf(loader); loader.style.visibility = 'hidden'; lenis?.start(); }
+  if (e.persisted) { loader.style.visibility = shutter.style.visibility = 'hidden'; gsap.set(main, { clearProps: 'transform' }); lenis?.start(); }
 });
+
+// Fetch a page as soon as someone points at its link, so the shutters open without a wait.
+const fetched = new Set();
+document.addEventListener('pointerover', e => {
+  const a = e.target.closest?.('a[href]');
+  if (!a || a.target || a.origin !== location.origin || a.pathname === location.pathname || a.hasAttribute('download') || fetched.has(a.pathname)) return;
+  fetched.add(a.pathname);
+  const l = document.createElement('link'); l.rel = 'prefetch'; l.href = a.href; document.head.append(l);
+});
+
+/* ---------- Filmed websites play while they are on the screen ---------- */
+if (!still) {
+  const watch = new IntersectionObserver(list => list.forEach(({ target: v, isIntersecting }) => {
+    if (!isIntersecting) { v.pause(); return; }
+    if (!v.src) { v.src = v.dataset.src; v.addEventListener('playing', () => v.classList.add('is-on'), { once: true }); }
+    v.play().catch(() => { /* the still picture stays */ });
+  }), { rootMargin: '80px 0px' });
+  opened.then(() => $$('video[data-src]').forEach(v => watch.observe(v)));
+}
 
 /* ---------- Bottom navigation ---------- */
 const pill = $('.dock:not(.dock--case) .pill');

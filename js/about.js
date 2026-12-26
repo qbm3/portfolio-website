@@ -1,4 +1,5 @@
 import { opened, still } from './site.js';
+import { glitch } from './glitch.js';
 const { gsap } = window;
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -12,6 +13,8 @@ if (!still) {
     gsap.to('.portrait', { clipPath: 'inset(0% 0% 0% 0% round 24px)', duration: 1.3, ease: 'power4.inOut', clearProps: 'clipPath' });
   });
 }
+
+glitch($('.portrait'));
 
 /* ---------- Moving row of photos ---------- */
 const strip = $('.strip'), track = $('.strip__track'), set = $('.strip__set');

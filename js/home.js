@@ -44,7 +44,7 @@ function spread() {
   const order = cards.slice().sort((a, b) => a.style.order - b.style.order);
   if (tablet.matches) {
     const h = [0, 0];
-    order.forEach(c => { const i = $('img', c); const k = h[1] < h[0] ? 1 : 0; cols[k].append(c); h[k] += (i ? i.getAttribute('height') / i.getAttribute('width') : 0.72) + 0.3; });
+    order.forEach(c => { const k = h[1] < h[0] ? 1 : 0; cols[k].append(c); h[k] += Number(c.style.getPropertyValue('--tall')) + 0.3; });
   } else cards.forEach((c, i) => home[i].append(c));
 }
 spread();

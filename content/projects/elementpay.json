@@ -5,31 +5,12 @@
   "live": "https://qbm3.github.io/elementpay/",
   "color": "#4d3fe3",
   "icon": "assets/icons/elementpay.svg",
-  "cover": "assets/img/elementpay-cover.webp",
-  "slides": [
-    {
-      "type": "art",
-      "image": "assets/img/elementpay-reel-a.webp"
-    },
-    {
-      "type": "web",
-      "image": "assets/img/elementpay-screen-1.webp"
-    },
-    {
-      "type": "web",
-      "image": "assets/img/elementpay-screen-3.webp"
-    }
-  ],
+  "video": "assets/video/elementpay.mp4",
+  "poster": "assets/video/elementpay.webp",
   "headline": "A landing page that makes stablecoin payments across Africa easy to understand.",
   "about": "ElementPay lets businesses send, receive and settle payments in stablecoins across several African countries. The page has to explain that to developers and to business owners who have never used crypto.",
   "approach": "I led with the outcome, then showed the product. Dark and indigo sections carry the technical story, while real uses such as farming and ticketing keep it grounded. Brushed metal objects stand in for each service, so a card reader or a globe explains the idea before the text does.",
   "outcome": "A responsive landing page, designed in Figma and built in code, with a spinning metal globe, expanding service cards and motion that follows the scroll.",
-  "screens": [
-    "assets/img/elementpay-screen-1.webp",
-    "assets/img/elementpay-screen-2.webp",
-    "assets/img/elementpay-screen-3.webp",
-    "assets/img/elementpay-screen-4.webp"
-  ],
   "images": [
     "assets/img/elementpay-reel-a.webp",
     "assets/img/elementpay-2.webp",

@@ -9,11 +9,11 @@
   "location": "Lagos, NG",
   "timezone": "Africa/Lagos",
   "timezoneLabel": "WAT",
-  "cv": "",
+  "cv": "assets/Emmanuel-Chukwuka-CV.pdf",
   "socials": [
     {
       "label": "LinkedIn",
-      "url": ""
+      "url": "https://www.linkedin.com/in/chukkaemmanuel"
     },
     {
       "label": "Instagram",

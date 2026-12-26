@@ -1,0 +1,21 @@
+{
+  "order": 7,
+  "title": "Eco One",
+  "summary": "A booking site for mobile car and boat detailing in Lagos.",
+  "live": "https://ecoonenergy.com/",
+  "color": "#34ff4c",
+  "icon": "assets/icons/eco.png",
+  "video": "assets/video/eco.mp4",
+  "poster": "assets/video/eco.webp",
+  "headline": "A website that takes car and boat detailing from first look to booked visit.",
+  "about": "Eco One sends trained crews to clean cars and boats at homes, offices and marinas in Lagos. The website has to explain a premium service quickly and make the price clear before anyone books.",
+  "approach": "Black, white and one bright green carry the whole page, so every button is easy to spot. Visitors can check a price in the first screen, compare the service tiers, and drag across a photo to see before and after.",
+  "outcome": "A live website where a customer can choose a service, see the price and send a booking from one page.",
+  "images": [
+    "assets/img/eco-screen-3.webp",
+    "assets/img/eco-screen-1.webp",
+    "assets/img/eco-screen-2.webp",
+    "assets/img/eco-screen-4.webp",
+    "assets/img/eco-screen-6.webp"
+  ]
+}
