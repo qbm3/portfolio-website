@@ -12,9 +12,14 @@
       "category": "Websites"
     },
     {
-      "image": "assets/img/nobo-reel-a.webp",
+      "image": "assets/img/nobo-bag.webp",
       "title": "Nobo shopping bag",
       "category": "Graphics"
+    },
+    {
+      "image": "assets/img/managai-screen-2.webp",
+      "title": "Managai dashboard",
+      "category": "Product"
     },
     {
       "image": "assets/img/brand-quickmenu.webp",
@@ -22,19 +27,39 @@
       "category": "Brand identity"
     },
     {
-      "image": "assets/img/managai-cover.webp",
-      "title": "Managai dashboard",
-      "category": "Product"
-    },
-    {
       "image": "assets/img/dansona-screen-1.webp",
       "title": "Dansona website",
       "category": "Websites"
     },
     {
-      "image": "assets/img/elementpay-reel-a.webp",
-      "title": "ElementPay card reader",
+      "image": "assets/img/elementpay-3.webp",
+      "title": "ElementPay metal globe",
       "category": "Graphics"
+    },
+    {
+      "image": "assets/img/nobo-screen-1.webp",
+      "title": "Nobo storefront",
+      "category": "Product"
+    },
+    {
+      "image": "assets/img/brand-dansona.webp",
+      "title": "Dansona logo",
+      "category": "Brand identity"
+    },
+    {
+      "image": "assets/img/mpr-screen-1.webp",
+      "title": "Ministry of Petroleum website",
+      "category": "Websites"
+    },
+    {
+      "image": "assets/img/dansona-cover.webp",
+      "title": "Dansona glass lettering",
+      "category": "Graphics"
+    },
+    {
+      "image": "assets/img/quickmenu-screen-4.webp",
+      "title": "QuickMenu features",
+      "category": "Product"
     },
     {
       "image": "assets/img/brand-nobo.webp",

@@ -6,9 +6,19 @@
   "color": "#4d3fe3",
   "icon": "assets/icons/elementpay.svg",
   "cover": "assets/img/elementpay-cover.webp",
-  "reel": [
-    "assets/img/elementpay-reel-a.webp",
-    "assets/img/elementpay-reel-b.webp"
+  "slides": [
+    {
+      "type": "art",
+      "image": "assets/img/elementpay-reel-a.webp"
+    },
+    {
+      "type": "web",
+      "image": "assets/img/elementpay-screen-1.webp"
+    },
+    {
+      "type": "web",
+      "image": "assets/img/elementpay-screen-3.webp"
+    }
   ],
   "headline": "A landing page that makes stablecoin payments across Africa easy to understand.",
   "about": "ElementPay lets businesses send, receive and settle payments in stablecoins across several African countries. The page has to explain that to developers and to business owners who have never used crypto.",
@@ -21,7 +31,7 @@
     "assets/img/elementpay-screen-4.webp"
   ],
   "images": [
-    "assets/img/elementpay-1.webp",
+    "assets/img/elementpay-reel-a.webp",
     "assets/img/elementpay-2.webp",
     "assets/img/elementpay-3.webp",
     "assets/img/elementpay-4.webp",

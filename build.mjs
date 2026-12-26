@@ -43,6 +43,8 @@ const icons = {
   about: '<circle cx="8" cy="4.6" r="3.1"/><path d="M8 9c-3.300 0-5.800 1.900-5.800 4.400 0 .6.4 1 1 1h9.600c.6 0 1-.4 1-1C13.800 10.900 11.300 9 8 9z"/>',
   target: '<circle cx="8" cy="8" r="6.3" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="8" cy="8" r="3.4" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="8" cy="8" r="1.1"/>',
   briefcase: '<path d="M5.4 4.6V3.4c0-.7.5-1.200 1.200-1.200h2.800c.7 0 1.200.5 1.200 1.200v1.200M1.700 8.300c1.900 1 4 1.500 6.300 1.500s4.400-.5 6.300-1.500M8 9v1.500" fill="none" stroke="currentColor" stroke-width="1.300" stroke-linecap="round"/><rect x="1.700" y="4.600" width="12.600" height="9.200" rx="2" fill="none" stroke="currentColor" stroke-width="1.300"/>',
+  moon: '<path d="M13.6 9.9A6 6 0 0 1 6.100 2.400a6 6 0 1 0 7.500 7.500z"/>',
+  sun: '<circle cx="8" cy="8" r="3.200"/><path d="M8 1.200v1.500M8 13.300v1.500M1.200 8h1.500M13.300 8h1.500M3.200 3.200l1.050 1.050M11.750 11.750l1.050 1.050M3.200 12.800l1.050-1.050M11.750 4.250l1.050-1.050" fill="none" stroke="currentColor" stroke-width="1.400" stroke-linecap="round"/>',
   arrow: '<path d="M4.500 11.500 11.500 4.500M5.800 4.500h5.700v5.700" fill="none" stroke="currentColor" stroke-width="1.400" stroke-linecap="round" stroke-linejoin="round"/>',
   copy: '<rect x="5.500" y="5.500" width="8" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="1.300"/><path d="M3.600 10.400h-.2a1.400 1.400 0 0 1-1.400-1.400V3.900c0-1 .8-1.900 1.900-1.900H9c.8 0 1.400.6 1.400 1.400v.2" fill="none" stroke="currentColor" stroke-width="1.300" stroke-linecap="round"/>',
   close: '<path d="m4 4 8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.500" stroke-linecap="round"/>',
@@ -53,6 +55,11 @@ const icons = {
   rows: '<path d="M2 3.600h12M2 8h12M2 12.400h12" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/>',
 };
 const icon = n => `<svg class="i" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">${icons[n]}</svg>`;
+
+// LOADER 2, in use: the name fills up.
+const loader = `<div class="loader" aria-hidden="true"><span class="loader__name"><span>${esc(site.name)}</span><span class="loader__fill">${esc(site.name)}</span></span><span class="loader__say"><span>Hold tight</span><span>Hi there!</span></span><span class="loader__bar"></span></div>`;
+// LOADER 1, kept for later: the percentage on the right. js/site.js explains how to bring it back.
+// const loader = `<div class="loader" aria-hidden="true"><span class="loader__line"><i></i></span><span class="loader__count">0%</span></div>`;
 
 function page({ out, id, title, description, body, nav = navPill(id), scripts, image }) {
   const depth = out.split('/').length - 1;
@@ -73,10 +80,10 @@ function page({ out, id, title, description, body, nav = navPill(id), scripts, i
 <link rel="preload" href="@/assets/fonts/neue-montreal-regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="@/assets/fonts/neue-montreal-medium.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="@/css/site.css">
-<script>{const c=document.documentElement.classList;c.add('js');try{if(sessionStorage.seen)c.add('seen')}catch{}}</script>
+<script>{const c=document.documentElement.classList;c.add('js');let t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';try{t=localStorage.theme||t;if(sessionStorage.seen)c.add('seen')}catch{}document.documentElement.dataset.theme=t}</script>
 </head>
 <body data-page="${id}">
-<div class="loader" aria-hidden="true"><span class="loader__line"><i></i></span><span class="loader__count">0%</span></div>
+${loader}
 <a class="skip" href="#main">Skip to content</a>
 ${body}
 ${footer()}
@@ -92,12 +99,13 @@ ${['site', ...scripts].map(s => `<script type="module" src="@/js/${s}.js"></scri
   writeFileSync(out, html);
 }
 
+const themeToggle = `<button class="theme" type="button" aria-label="Switch between light and dark mode">${icon('moon')}${icon('sun')}</button>`;
 const links = [['home', 'Home', ''], ['work', 'Work', '#work'], ['gallery', 'Gallery', 'gallery/'], ['about', 'About', 'about/']];
 function navPill(current) {
-  return `<nav class="dock" aria-label="Main"><div class="pill">
+  return `<nav class="dock" aria-label="Main"><div class="pill"><span class="pill__fill"><i></i></span>
 <span class="pill__thumb"></span>
 ${links.map(([id, label, href]) => `<a class="pill__link pill__link--${id}" data-nav="${id}" href="@/${href}"${id === current ? ' aria-current="page"' : ''}>${icon(id)}<span>${label}</span></a>`).join('\n')}
-</div></nav>`;
+</div>${themeToggle}</nav>`;
 }
 
 function caseNav(p) {
@@ -108,14 +116,14 @@ function caseNav(p) {
 <div class="menu" id="menu"><div class="pill">
 ${links.map(([id, label, href]) => `<a class="pill__link pill__link--${id}" href="@/${href}">${icon(id)}<span>${label}</span></a>`).join('\n')}
 </div><button class="menu__close" type="button" aria-label="Close menu">${icon('close')}</button></div>
-</nav>`;
+${themeToggle}</nav>`;
 }
 
 const clock = () => `<span class="clock">${esc(site.location)} <time data-tz="${esc(site.timezone)}"></time></span>`;
 const contact = (cls = 'btn') => site.email
   ? `<a class="${cls}" href="mailto:${esc(site.email)}">Contact</a>`
   : `<button class="${cls}" type="button" data-soon="My email address is coming soon">Contact</button>`;
-const socials = () => `<ul class="socials">${site.socials.map(s => `<li>${s.url
+const socials = () => `<ul class="socials">${site.socials.filter(s => s.url).map(s => `<li>${s.url
   ? `<a class="link" href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.label)}</a>`
   : `<button class="link" type="button" data-soon="My ${esc(s.label)} link is coming soon">${esc(s.label)}</button>`}</li>`).join('')}</ul>`;
 
@@ -159,9 +167,10 @@ page({
 <section class="works" id="work" aria-labelledby="works-title">
 <div class="works__head"><h2 id="works-title">Works</h2>${views('Grid view', 'Rotating view', 'grid')}</div>
 <div class="grid">${columns(projects, 3).map(c => `<div class="grid__col">${c.items.map(([p, i]) => card(p, i)).join('\n')}</div>`).join('\n')}</div>
-<div class="reel" hidden role="region" aria-roledescription="carousel" aria-label="Works, rotating view" tabindex="0">
-<div class="reel__track">${cases.map(p => `<a class="slide" href="@/work/${p.slug}/" draggable="false" aria-label="${esc(p.title)}">${p.reel.map((r, k) => `<img class="slide__${k ? 'b' : 'a'}" data-src="@/${r}" alt="" draggable="false">`).join('')}<span class="slide__dim"></span></a>`).join('\n')}</div>
-<div class="reel__info">${cases.map(p => `<div class="info"><img src="${p.icon}" alt="" width="44" height="44"><div><h3><a href="@/work/${p.slug}/">${esc(p.title)}</a></h3><p>${esc(p.summary)}</p></div>${live(p)}</div>`).join('\n')}</div>
+<div class="reel" hidden role="region" aria-roledescription="carousel" aria-label="Works, rotating view. Use the left and right arrow keys to turn" tabindex="0">
+<canvas aria-hidden="true"></canvas>
+<script type="application/json" class="reel__data">${JSON.stringify(cases.map(p => ({ color: p.color, frames: p.slides.map(f => ({ type: f.type, src: f.image })) }))).replaceAll('<', '\\u003c')}</script>
+<div class="reel__over">${cases.map(p => `<div class="shot" hidden><h3><a href="@/work/${p.slug}/">${esc(p.title)}</a></h3>${live(p)}</div>`).join('\n')}<span class="reel__count" aria-hidden="true"></span></div>
 </div></section>
 </main>`,
 });
@@ -172,7 +181,7 @@ page({
   body: `<main id="main" class="gallery" data-view="motion">
 <div class="gallery__head"><h1>Gallery</h1><div class="gallery__tools">${views('Grid view', 'Moving view', 'motion')}
 <div class="filters" role="group" aria-label="Filter"><button type="button" data-filter="all" aria-pressed="true">All</button>${gallery.categories.map(c => `<button type="button" data-filter="${slugify(c)}" aria-pressed="false">${esc(c)}</button>`).join('')}</div></div></div>
-<div class="stage"><canvas aria-hidden="true"></canvas></div>
+<div class="stage" aria-hidden="true"><div class="ring"></div></div>
 <div class="wall">${gallery.items.map(g => `<button class="wall__item" type="button" data-cat="${slugify(g.category)}" data-label="${esc(g.category)}" data-title="${esc(g.title)}" aria-label="Open ${esc(g.title)}">${img(g.image, '')}</button>`).join('\n')}</div>
 </main>
 <div class="viewer" role="dialog" aria-modal="true" aria-label="Picture" hidden><div class="viewer__bg"></div><img alt="">
